@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Object Detection Uploader</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 2rem; }
+    form { margin-bottom: 1rem; }
+    .preview { margin-top: 1rem; max-width: 720px; }
+    img { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 8px; }
+    pre { background: #111; color: #eee; padding: 1rem; border-radius: 8px; overflow:auto; }
+    .hint { color: #666; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <h1>Upload an image for detection</h1>
+  <form id="form">
+    <input type="file" id="file" name="file" accept="image/*" required />
+    <button type="submit">Run detection</button>
+  </form>
+  <div class="hint">The annotated image and JSON will be saved to <code>/data/outputs</code> (mounted locally as <code>./data/outputs</code>).</div>
+  <div id="result"></div>
+  <div class="preview" id="preview"></div>
+  <script>
+    const form = document.getElementById('form');
+    const fileInput = document.getElementById('file');
+    const resultDiv = document.getElementById('result');
+    const previewDiv = document.getElementById('preview');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      resultDiv.textContent = 'Running...';
+      previewDiv.innerHTML = '';
+      const fd = new FormData();
+      fd.append('file', fileInput.files[0]);
+      const res = await fetch('/detect', { method: 'POST', body: fd });
+      const data = await res.json();
+      resultDiv.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+      if (data.output_image_url) {
+        const img = document.createElement('img');
+        img.src = data.output_image_url;
+        previewDiv.appendChild(img);
+      }
+    });
+  </script>
+</body>
+</html>

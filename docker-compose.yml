@@ -1,0 +1,29 @@
+version: "3.9"
+services:
+  ai-backend:
+    build: ./services/ai-backend
+    container_name: ai-backend
+    ports:
+      - "8001:8001"
+    environment:
+      - MODEL_NAME=yolov3
+      - DEVICE=cpu
+    volumes:
+      - ./data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+  ui-backend:
+    build: ./services/ui-backend
+    container_name: ui-backend
+    depends_on:
+      - ai-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - AI_BACKEND_URL=http://ai-backend:8001
+    volumes:
+      - ./data:/data
